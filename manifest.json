@@ -1,0 +1,19 @@
+{
+  "name": "Little Moments",
+  "short_name": "Little Moments",
+  "description": "Save your memories with a story",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070d1d",
+  "theme_color": "#0a1224",
+  "icons": [
+    {
+      "src": "memory-jar.jpeg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
