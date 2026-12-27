@@ -611,3 +611,57 @@
     }
   });
 })();
+(function initPwaInstallButton() {
+  const installBtn = document.getElementById("installPwaBtn");
+  if (!installBtn) return;
+
+  let deferredPrompt = null;
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone) {
+    installBtn.hidden = true;
+    return;
+  }
+
+  const ua = window.navigator.userAgent.toLowerCase();
+  const isIosSafari =
+    /iphone|ipad|ipod/.test(ua) && /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
+
+  // Android / Chrome / Edge desktop install prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.textContent = "⬇ Install App";
+    installBtn.hidden = false;
+  });
+
+  // iPhone Safari doesn't fire beforeinstallprompt, so show a quick guide button
+  if (isIosSafari) {
+    installBtn.textContent = "📲 Add to Home Screen";
+    installBtn.hidden = false;
+  }
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === "accepted") {
+        installBtn.hidden = true;
+      }
+      return;
+    }
+
+    if (isIosSafari) {
+      window.alert("In Safari, tap Share (⬆️) and choose 'Add to Home Screen' to install Little Moments.");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    installBtn.hidden = true;
+  });
+})();
