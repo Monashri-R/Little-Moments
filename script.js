@@ -330,7 +330,6 @@
     const story = memoryStory?.value.trim() || "";
     if (!title || !date || !story) return;
 
-    // Ensure any accumulated files in memoryPhotos are compressed if draftPhotos is empty
     let photosToSave = state.draftPhotos;
     if ((!photosToSave || !photosToSave.length) && memoryPhotos?.files?.length) {
       photosToSave = [];
@@ -611,6 +610,7 @@
     }
   });
 })();
+
 (function initPwaInstallButton() {
   const installBtn = document.getElementById("installPwaBtn");
   if (!installBtn) return;
@@ -630,19 +630,16 @@
   const isIosSafari =
     /iphone|ipad|ipod/.test(ua) && /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
 
-  // Android / Chrome / Edge desktop install prompt
+  if (isIosSafari) {
+    installBtn.textContent = "📲 Add to Home Screen";
+  }
+
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
     installBtn.textContent = "⬇ Install App";
     installBtn.hidden = false;
   });
-
-  // iPhone Safari doesn't fire beforeinstallprompt, so show a quick guide button
-  if (isIosSafari) {
-    installBtn.textContent = "📲 Add to Home Screen";
-    installBtn.hidden = false;
-  }
 
   installBtn.addEventListener("click", async () => {
     if (deferredPrompt) {
@@ -657,6 +654,8 @@
 
     if (isIosSafari) {
       window.alert("In Safari, tap Share (⬆️) and choose 'Add to Home Screen' to install Little Moments.");
+    } else {
+      window.alert("To install Little Moments: open this site in Chrome/Edge on HTTPS, then use the browser menu (Install app / Add to Home screen).");
     }
   });
 
